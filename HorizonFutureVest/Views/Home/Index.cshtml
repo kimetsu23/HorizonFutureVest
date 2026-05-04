@@ -1,0 +1,62 @@
+﻿@model Aplication.ViewModels.Simulacion.HomeViewModel
+
+@{
+    ViewData["Title"] = "Ranking de Países";
+}
+
+<div class="container mt-4">
+
+    <h2 class="mb-4">Ranking de Países</h2>
+
+    <!-- Selector de año -->
+    <form method="get" class="row g-3 mb-4">
+        <div class="col-md-3">
+            <label class="form-label">Año</label>
+            <input type="number"
+                   name="anio"
+                   class="form-control"
+                   value="@Model.Anio" />
+        </div>
+
+        <div class="col-md-3 align-self-end">
+            <button type="submit" class="btn btn-primary">
+                Consultar
+            </button>
+        </div>
+    </form>
+
+    <!-- Ranking -->
+    @if (Model.Ranking != null && Model.Ranking.Any())
+    {
+        <table class="table table-bordered table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th class="text-center">Posición</th>
+                    <th>País</th>
+                    <th class="text-center">Código ISO</th>
+                    <th class="text-center">Scoring</th>
+                    <th class="text-center">Tasa Retorno Estimada (%)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Ranking)
+                {
+                    <tr>
+                        <td class="text-center">@item.Posicion</td>
+                        <td>@item.NombrePais</td>
+                        <td class="text-center">@item.CodigoISO</td>
+                        <td class="text-center">@item.Scoring.ToString("0.000")</td>
+                        <td class="text-center">@item.TasaRetornoEstimada.ToString("0.00")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="alert alert-warning">
+            No hay información disponible para el año seleccionado.
+        </div>
+    }
+
+</div>

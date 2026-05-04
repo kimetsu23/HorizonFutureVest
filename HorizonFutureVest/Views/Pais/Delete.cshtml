@@ -1,0 +1,31 @@
+﻿@model Aplication.ViewModels.Pais.DeletePaisViewModel
+
+@{
+    ViewData["Title"] = "Eliminar País";
+}
+
+<div class="container mt-5">
+    <div class="card border-danger">
+        <div class="card-header bg-danger text-white">
+            Confirmar eliminación
+        </div>
+        <div class="card-body">
+            <p>
+                ¿Estás seguro que deseas eliminar el país
+                <strong>@Model.NombrePais</strong>?
+            </p>
+
+            <form asp-action="Delete" method="post">
+                <input type="hidden" asp-for="Id" />
+
+                <button type="submit" class="btn btn-danger">
+                    Sí, eliminar
+                </button>
+
+                <a asp-action="Index" class="btn btn-secondary">
+                    Cancelar
+                </a>
+            </form>
+        </div>
+    </div>
+</div>

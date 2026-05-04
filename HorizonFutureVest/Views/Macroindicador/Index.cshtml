@@ -1,0 +1,47 @@
+﻿@model List<Aplication.ViewModels.Macroindicador.MacroindicadorViewModel>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>Macroindicadores</h3>
+
+        <a asp-action="Create" class="btn btn-primary">
+            Nuevo Macroindicador
+        </a>
+    </div>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Nombre</th>
+                <th class="text-center">Peso</th>
+                <th class="text-center">Mejor</th>
+                <th class="text-center">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Name</td>
+                    <td class="text-center">@item.Peso</td>
+                    <td class="text-center">
+                        @(item.EsMejorMasAlto ? "Mayor" : "Menor")
+                    </td>
+                    <td class="text-center">
+                        <a asp-action="Edit"
+                           asp-route-id="@item.Id"
+                           class="btn btn-sm btn-warning me-1">
+                            Editar
+                        </a>
+
+                        <a asp-action="Delete"
+                           asp-route-id="@item.Id"
+                           class="btn btn-sm btn-danger">
+                            Eliminar
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

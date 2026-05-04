@@ -1,0 +1,71 @@
+﻿@model Aplication.ViewModels.IndicadorPorPais.SaveIndicadorPorPaisViewModel
+
+@{
+    bool editMode = Model.Id != 0;
+}
+
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header">
+            <h4>@(editMode ? "Editar Indicador por País" : "Nuevo Indicador por País")</h4>
+        </div>
+
+        <div class="card-body">
+            <form asp-action="@(editMode ? "Edit" : "Create")" method="post">
+
+                <input type="hidden" asp-for="Id" />
+
+                <div class="mb-3">
+                    <label class="form-label">País</label>
+                    <select asp-for="PaisId"
+                            asp-items="ViewBag.Paises"
+                            class="form-select">
+                        <option value="">Seleccione un país</option>
+                    </select>
+                    <span asp-validation-for="PaisId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Macroindicador</label>
+                    <select asp-for="MacroindicadorId"
+                            asp-items="ViewBag.Macroindicadores"
+                            class="form-select">
+                        <option value="">Seleccione un macroindicador</option>
+                    </select>
+                    <span asp-validation-for="MacroindicadorId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ValorIndicador" class="form-label"></label>
+                    <input asp-for="ValorIndicador" class="form-control" />
+                    <span asp-validation-for="ValorIndicador" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Anio" class="form-label"></label>
+                    <input asp-for="Anio" class="form-control" />
+                    <span asp-validation-for="Anio" class="text-danger"></span>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        @(editMode ? "Guardar" : "Crear")
+                    </button>
+
+                    <a asp-action="Index" class="btn btn-secondary">
+                        Cancelar
+                    </a>
+                </div>
+
+                <div class="text-danger mt-2">
+                    @Html.ValidationSummary()
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

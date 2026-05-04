@@ -1,0 +1,237 @@
+﻿@model Aplication.ViewModels.Simulacion.SimulacionViewModel
+
+@{
+    ViewData["Title"] = "Simulación de Ranking";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4">Simulador de Ranking</h2>
+
+    <!-- SECCIÓN 1: Listado de macroindicadores agregados -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5>Macroindicadores en Simulación</h5>
+        </div>
+        <div class="card-body">
+
+            @if (Model.MacroindicadoresSimulacion?.Any() == true)
+            {
+                <table class="table table-bordered">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Macroindicador</th>
+                            <th class="text-center">Peso Simulación</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.MacroindicadoresSimulacion)
+                        {
+                            <tr>
+                                <td>@item.Macroindicador.Name</td>
+                                <td class="text-center">@item.PesoSimulacion.ToString("0.00")</td>
+                                <td class="text-center">
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">
+                                        <i class="bi bi-pencil"></i> Editar
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">
+                                        <i class="bi bi-trash"></i> Eliminar
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th>Total:</th>
+                            <th class="text-center">
+                                <strong>@Model.SumaPesos.ToString("0.00")</strong>
+                            </th>
+                            <th></th>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                @if (Model.SumaPesos < 1)
+                {
+                    <a asp-action="Create" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> Agregar Macroindicador
+                    </a>
+                    <span class="text-muted ms-2">
+                        (Peso disponible: @((1 - Model.SumaPesos).ToString("0.00")))
+                    </span>
+                }
+                else
+                {
+                    <button class="btn btn-secondary" disabled>
+                        <i class="bi bi-lock"></i> No se pueden agregar más (suma = 1)
+                    </button>
+                }
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i>
+                    No hay macroindicadores agregados a la simulación.
+                </div>
+                <a asp-action="Create" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Agregar Primer Macroindicador
+                </a>
+            }
+        </div>
+    </div>
+
+    <!-- SECCIÓN 2: Formulario de simulación -->
+    @if (Model.SumaPesos == 1)
+    {
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-play-circle"></i> Ejecutar Simulación
+                </h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="EjecutarSimulacion" method="post">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label asp-for="Anio" class="form-label">Año:</label>
+                            <select asp-for="Anio" class="form-control">
+                                @if (Model.AniosDisponibles?.Any() == true)
+                                {
+                                    @foreach (var anio in Model.AniosDisponibles)
+                                    {
+                                        <option value="@anio" selected="@(anio == Model.Anio)">@anio</option>
+                                    }
+                                }
+                                else
+                                {
+                                    <option value="@DateTime.Now.Year">@DateTime.Now.Year</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-8 d-flex align-items-end">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-calculator"></i> Simular Ranking
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    }
+    else if (Model.MacroindicadoresSimulacion?.Any() == true)
+    {
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle"></i>
+            <strong>Atención:</strong> La suma de pesos debe ser igual a 1 para poder ejecutar la simulación.
+            Suma actual: <strong>@Model.SumaPesos.ToString("0.00")</strong>
+        </div>
+    }
+
+    <!-- SECCIÓN 3: Mensajes de error/éxito -->
+    @if (!string.IsNullOrEmpty(Model.Mensaje))
+    {
+        <div class="alert @(Model.Exito ? "alert-success" : "alert-danger") alert-dismissible fade show" role="alert">
+            <i class="bi @(Model.Exito ? "bi-check-circle" : "bi-x-circle")"></i>
+            @Model.Mensaje
+
+            @if (Model.Mensaje.Contains("debe agregar más indicadores"))
+            {
+                <br />
+                <a asp-controller="IndicadorPorPais" asp-action="Index" class="alert-link">
+                    <i class="bi bi-arrow-right"></i> Ir a Mantenimiento de Indicadores
+                </a>
+            }
+
+            @if (Model.Mensaje.Contains("ajustar los pesos"))
+            {
+                <br />
+                <span>Ajuste los pesos de los macroindicadores en la tabla superior.</span>
+            }
+
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- SECCIÓN 4: Resultados del ranking -->
+    @if (Model.Ranking?.Any() == true)
+    {
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-trophy"></i> Resultado de la Simulación - Año @Model.Anio
+                </h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-striped table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-center">
+                                <i class="bi bi-hash"></i> Posición
+                            </th>
+                            <th>
+                                <i class="bi bi-flag"></i> País
+                            </th>
+                            <th class="text-center">
+                                <i class="bi bi-globe"></i> Código ISO
+                            </th>
+                            <th class="text-center">
+                                <i class="bi bi-speedometer"></i> Scoring
+                            </th>
+                            <th class="text-center">
+                                <i class="bi bi-graph-up-arrow"></i> Tasa Retorno Estimada
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var pais in Model.Ranking)
+                        {
+                            <tr class="@(pais.Posicion <= 3 ? "table-success" : "")">
+                                <td class="text-center">
+                                    @if (pais.Posicion == 1)
+                                    {
+                                        <span class="badge bg-warning text-dark">
+                                            <i class="bi bi-trophy-fill"></i> #@pais.Posicion
+                                        </span>
+                                    }
+                                    else if (pais.Posicion == 2)
+                                    {
+                                        <span class="badge bg-secondary">
+                                            <i class="bi bi-trophy"></i> #@pais.Posicion
+                                        </span>
+                                    }
+                                    else if (pais.Posicion == 3)
+                                    {
+                                        <span class="badge bg-warning">
+                                            <i class="bi bi-trophy"></i> #@pais.Posicion
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-light text-dark">#@pais.Posicion</span>
+                                    }
+                                </td>
+                                <td><strong>@pais.NombrePais</strong></td>
+                                <td class="text-center">
+                                    <span class="badge bg-info">@pais.CodigoISO</span>
+                                </td>
+                                <td class="text-center">
+                                    <strong>@pais.Scoring.ToString("0.0000")</strong>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-success">
+                                        @pais.TasaRetornoEstimada.ToString("0.00")%
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
